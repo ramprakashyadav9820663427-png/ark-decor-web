@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { MapPin, Phone, Mail, MessageCircle, Send } from "lucide-react";
 import { SHOP_CONFIG } from "@/data/products";
@@ -67,7 +68,7 @@ export default function Footer() {
                       rel="noopener noreferrer"
                       className="text-emerald-300 hover:text-emerald-200 font-semibold underline underline-offset-4"
                     >
-                      {phone}
+                      +977 {phone}
                     </a>
                   ))}
                 </div>
@@ -142,9 +143,24 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10 bg-[#0b181d]/80">
-        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-[11px] text-white/60">
-          © 2026 {SHOP_CONFIG.businessName} ·{" "}
-          {SHOP_CONFIG.address}
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/65">
+          <div>
+            © 2026 {SHOP_CONFIG.businessName} · {SHOP_CONFIG.address}
+          </div>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/privacy-policy"
+              className="hover:text-[#d4af5a] transition underline underline-offset-2"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/terms"
+              className="hover:text-[#d4af5a] transition underline underline-offset-2"
+            >
+              Terms of Service
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
