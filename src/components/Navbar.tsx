@@ -33,7 +33,7 @@ interface NavbarProps {
   onSearchChange: (value: string) => void;
 }
 
-const WHATSAPP_NUMBER = "9779820663427";
+const WHATSAPP_NUMBER = "9779804244395";
 
 export default function Navbar({
   lang,
@@ -53,7 +53,7 @@ export default function Navbar({
   const handleSendReport = (e: React.FormEvent) => {
     e.preventDefault();
     const msg = encodeURIComponent(
-      `⚠️ Website Issue Report — ARK Decor Center\n\nType: ${reportType}\nDetails: ${
+      `Website Issue Report — ARK Decor Center\n\nType: ${reportType}\nDetails: ${
         reportText.trim() || "No extra details provided."
       }\n\nSent from: https://www.arkdecorcenter.shop`
     );
@@ -67,9 +67,9 @@ export default function Navbar({
     <>
       {/* Top Info Strip */}
       <div className="bg-[#0B1215] border-b border-[#D4AF37]/20 text-[11px] sm:text-xs text-stone-300">
-        <div className="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-stone-200">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex items-center gap-3 flex-wrap min-w-0">
+            <span className="inline-flex items-center gap-1.5 text-stone-200 truncate">
               <MapPin className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
               {isNe
                 ? "संगम रोड, बेलचोक, नारायणगढ, चितवन"
@@ -80,42 +80,51 @@ export default function Navbar({
               {isNe ? "खुल्ने समय: बिहान ८:०० – बेलुका ७:००" : "Open Daily: 8:00 AM – 7:00 PM"}
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <span className="hidden sm:inline text-stone-400">
               {isNe ? "प्रो.: अशोक जैसवाल" : "Prop.: Ashok Jaiswal"}
             </span>
             <a
-              href="tel:+9779820663427"
+              href="tel:+9779804244395"
               className="inline-flex items-center gap-1 text-[#E8C96B] hover:text-white transition font-medium"
             >
-              <Phone className="w-3 h-3" />
-              +977 9820663427
+              <Phone className="w-3 h-3 shrink-0" />
+              +977 9804244395
+            </a>
+            <a
+              href="tel:+9779855040444"
+              className="hidden sm:inline-flex items-center gap-1 text-stone-300 hover:text-[#E8C96B] transition"
+            >
+              / 9855040444
             </a>
           </div>
         </div>
       </div>
 
       {/* Main Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#111A1E]/95 backdrop-blur-md border-b border-[#D4AF37]/25 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 w-full bg-[#111A1E]/95 backdrop-blur-md border-b border-[#D4AF37]/25 shadow-lg">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 w-full">
           {/* Shop Photo + Brand */}
-          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
-            <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border border-[#D4AF37]/60 shadow-md bg-[#0B1215]">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 shrink group">
+            <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl overflow-hidden border border-[#D4AF37]/60 shadow-md bg-[#0B1215] shrink-0">
               <Image
                 src="/images/ark-banner.jpg"
                 alt="ARK Decor Center"
                 fill
-                sizes="48px"
+                sizes="44px"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                 priority
               />
             </div>
-            <div className="leading-tight">
-              <div className="text-sm sm:text-base font-bold tracking-wide text-[#F3D98B]">
+            <div className="leading-tight min-w-0">
+              <div className="text-[13px] sm:text-base font-bold tracking-wide text-[#F3D98B] truncate">
                 ARK DECOR
               </div>
-              <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-stone-300">
-                {isNe ? "सेन्टर • चितवन" : "Center • Chitwan"}
+              <div className="text-[9px] sm:text-[11px] uppercase tracking-wider sm:tracking-[0.2em] text-stone-300 truncate">
+                <span className="sm:hidden">{isNe ? "चितवन" : "Center"}</span>
+                <span className="hidden sm:inline">
+                  {isNe ? "सेन्टर • चितवन" : "Center • Chitwan"}
+                </span>
               </div>
             </div>
           </Link>
@@ -139,15 +148,15 @@ export default function Navbar({
           </div>
 
           {/* Right Controls: Language + Order + 3-Dot Menu */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* NE / EN Toggle */}
             <button
               type="button"
               onClick={onToggleLang}
               aria-label="Toggle Language"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full border border-[#D4AF37]/40 bg-[#1B282E] hover:bg-[#24353D] text-[#F3D98B] text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-full border border-[#D4AF37]/40 bg-[#1B282E] hover:bg-[#24353D] text-[#F3D98B] text-[11px] sm:text-xs font-semibold transition cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5" />
+              <Globe className="w-3.5 h-3.5 shrink-0" />
               <span>{isNe ? "EN" : "ने"}</span>
             </button>
 
@@ -155,11 +164,12 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenCart}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-gradient-to-r from-[#C9A227] to-[#E6C45C] hover:from-[#D4AF37] hover:to-[#F0D378] text-[#10181C] text-xs sm:text-sm font-bold shadow-md transition cursor-pointer"
+              aria-label="Open order list"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-[#C9A227] to-[#E6C45C] hover:from-[#D4AF37] hover:to-[#F0D378] text-[#10181C] text-xs sm:text-sm font-bold shadow-md transition cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="hidden sm:inline">{isNe ? "अर्डर" : "Order"}</span>
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-[#10181C] text-[#F3D98B] text-[11px] font-bold">
+              <span className="inline-flex items-center justify-center min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-5 px-1 rounded-full bg-[#10181C] text-[#F3D98B] text-[10px] sm:text-[11px] font-bold">
                 {cartCount}
               </span>
             </button>
@@ -169,15 +179,15 @@ export default function Navbar({
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
-              className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#D4AF37]/35 bg-[#1B282E] hover:bg-[#24353D] text-[#F3D98B] transition cursor-pointer"
+              className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-[#D4AF37]/35 bg-[#1B282E] hover:bg-[#24353D] text-[#F3D98B] transition cursor-pointer shrink-0"
             >
-              <MoreVertical className="w-5 h-5" />
+              <MoreVertical className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
         </div>
 
         {/* Mobile Search Bar */}
-        <div className="lg:hidden px-4 pb-3">
+        <div className="lg:hidden px-3 sm:px-4 pb-2.5">
           <div className="relative w-full">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -200,7 +210,7 @@ export default function Navbar({
             className="absolute inset-0 bg-black/65 backdrop-blur-xs"
             onClick={() => setMenuOpen(false)}
           />
-          <aside className="relative w-full max-w-xs sm:max-w-sm bg-[#0F171B] border-l border-[#D4AF37]/30 text-stone-100 h-full flex flex-col shadow-2xl overflow-y-auto">
+          <aside className="relative w-[88vw] max-w-xs sm:max-w-sm bg-[#0F171B] border-l border-[#D4AF37]/30 text-stone-100 h-full flex flex-col shadow-2xl overflow-y-auto">
             {/* Drawer Header with Shop Banner */}
             <div className="relative h-32 w-full shrink-0 border-b border-[#D4AF37]/30">
               <Image
@@ -341,8 +351,8 @@ export default function Navbar({
                 {isNe ? "WhatsApp मा कुरा गर्नुहोस्" : "Chat on WhatsApp"}
               </a>
               <div className="text-[11px] text-stone-400 text-center space-y-0.5">
-                <p>Primary: +977 9820663427</p>
-                <p>Secondary: +977 9855040444 • 056-596904</p>
+                <p>WhatsApp: +977 9804244395</p>
+                <p>+977 9855040444 • 056-596904</p>
               </div>
             </div>
           </aside>
@@ -390,9 +400,7 @@ export default function Navbar({
                   rows={3}
                   value={reportText}
                   onChange={(e) => setReportText(e.target.value)}
-                  placeholder={
-                    isNe ? "यहाँ छोटकरीमा लेख्नुहोस्..." : "Tell us what happened..."
-                  }
+                  placeholder={isNe ? "यहाँ छोटकरीमा लेख्नुहोस्..." : "Tell us what happened..."}
                   className="w-full rounded-xl bg-[#1B282E] border border-[#D4AF37]/30 px-3 py-2 text-sm text-white placeholder-stone-400 focus:outline-none focus:border-[#D4AF37]"
                   required
                 />

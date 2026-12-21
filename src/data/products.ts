@@ -1,9 +1,9 @@
 export const SHOP_CONFIG = {
   businessName: "ARK Decor Center",
   proprietor: "Ashok Jaiswal",
-  primaryWhatsApp: "9779820663427",
+  primaryWhatsApp: "9779804244395",
   secondaryWhatsApp: "9779855040444",
-  displayPhones: ["9820663427", "9855040444"],
+  displayPhones: ["9804244395", "9855040444"],
   landline: "056-596904",
   email: "arkdecorcenter395@gmail.com",
   address: "Sangam Road, Belchowk, Narayangadh, Chitwan, Nepal",

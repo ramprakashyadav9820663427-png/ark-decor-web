@@ -18,7 +18,7 @@ import Hero from "@/components/Hero";
 import ProductCard, { type CatalogItem } from "@/components/ProductCard";
 import Footer from "@/components/Footer";
 
-const WHATSAPP_NUMBER = "9779820663427";
+const WHATSAPP_NUMBER = "9779804244395";
 
 const CATALOG: CatalogItem[] = [
   {
@@ -201,7 +201,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F5F1] text-[#111A1E] flex flex-col">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#F6F5F1] text-[#111A1E] flex flex-col">
       <Navbar
         lang={lang}
         onToggleLang={() => setLang((prev) => (prev === "en" ? "ne" : "en"))}
@@ -211,12 +211,12 @@ export default function HomePage() {
         onSearchChange={setSearchQuery}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 w-full">
         <Hero lang={lang} />
 
         {/* All 8 Products Section */}
-        <section id="products" className="max-w-7xl mx-auto px-4 py-12 sm:py-16">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <section id="products" className="max-w-7xl mx-auto px-4 py-10 sm:py-16">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7 sm:mb-8">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9A7B16]">
                 {isNe ? "हाम्रा सामग्रीहरू" : "Our Catalog"}
@@ -226,7 +226,6 @@ export default function HomePage() {
               </h2>
             </div>
 
-            {/* Category Filter Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               {categories.map((cat) => (
                 <button
@@ -293,7 +292,7 @@ export default function HomePage() {
 
             <div
               id="contact"
-              className="rounded-2xl bg-[#18242A] border border-[#D4AF37]/30 p-6 space-y-3.5 text-sm"
+              className="rounded-2xl bg-[#18242A] border border-[#D4AF37]/30 p-5 sm:p-6 space-y-3.5 text-sm"
             >
               <h3 className="text-lg font-bold text-[#F3D98B]">
                 {isNe ? "सम्पर्क र खुल्ने समय" : "Contact & Opening Hours"}
@@ -310,18 +309,19 @@ export default function HomePage() {
                   {isNe ? "बिहान ८:०० – बेलुका ७:०० (दैनिक)" : "Open Daily: 8:00 AM – 7:00 PM"}
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-stone-200">
-                <Phone className="w-4 h-4 text-[#D4AF37] shrink-0" />
-                <span>
-                  <a href="tel:+9779820663427" className="hover:text-[#F3D98B]">
-                    +977 9820663427
-                  </a>{" "}
-                  •{" "}
-                  <a href="tel:+9779855040444" className="hover:text-[#F3D98B]">
+              <div className="flex items-start gap-3 text-stone-200">
+                <Phone className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
+                <div className="flex flex-wrap gap-x-2 gap-y-1">
+                  <a href="tel:+9779804244395" className="hover:text-[#F3D98B] font-medium">
+                    +977 9804244395
+                  </a>
+                  <span>•</span>
+                  <a href="tel:+9779855040444" className="hover:text-[#F3D98B] font-medium">
                     +977 9855040444
-                  </a>{" "}
-                  • 056-596904
-                </span>
+                  </a>
+                  <span>•</span>
+                  <span>056-596904</span>
+                </div>
               </div>
               <div className="flex items-center gap-3 text-stone-200">
                 <Mail className="w-4 h-4 text-[#D4AF37] shrink-0" />
@@ -425,9 +425,7 @@ export default function HomePage() {
                 className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-stone-300 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4" />
-                {isNe
-                  ? "WhatsApp मा अर्डर पठाउनुहोस्"
-                  : "Send Order on WhatsApp"}
+                {isNe ? "WhatsApp मा अर्डर पठाउनुहोस्" : "Send Order on WhatsApp"}
               </button>
             </div>
           </aside>
