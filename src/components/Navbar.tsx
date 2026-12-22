@@ -10,6 +10,7 @@ import {
   X,
   Home,
   LayoutGrid,
+  Calculator,
   Info,
   Phone,
   ShieldCheck,
@@ -149,7 +150,6 @@ export default function Navbar({
 
           {/* Right Controls: Language + Order + 3-Dot Menu */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* NE / EN Toggle */}
             <button
               type="button"
               onClick={onToggleLang}
@@ -160,7 +160,6 @@ export default function Navbar({
               <span>{isNe ? "EN" : "ने"}</span>
             </button>
 
-            {/* Order List Button */}
             <button
               type="button"
               onClick={onOpenCart}
@@ -174,7 +173,6 @@ export default function Navbar({
               </span>
             </button>
 
-            {/* 3-Dot Professional Menu */}
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -211,29 +209,30 @@ export default function Navbar({
             onClick={() => setMenuOpen(false)}
           />
           <aside className="relative w-[88vw] max-w-xs sm:max-w-sm bg-[#0F171B] border-l border-[#D4AF37]/30 text-stone-100 h-full flex flex-col shadow-2xl overflow-y-auto">
-            {/* Drawer Header with Shop Banner */}
-            <div className="relative h-32 w-full shrink-0 border-b border-[#D4AF37]/30">
-              <Image
-                src="/images/ark-banner.jpg"
-                alt="ARK Decor Center Banner"
-                fill
-                sizes="380px"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F171B] via-[#0F171B]/50 to-transparent" />
-              <button
-                type="button"
-                onClick={() => setMenuOpen(false)}
-                aria-label="Close menu"
-                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 border border-[#D4AF37]/40 text-white flex items-center justify-center hover:bg-black/80 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <div className="absolute bottom-3 left-4 right-4">
-                <p className="text-base font-bold text-[#F3D98B]">ARK Decor Center</p>
-                <p className="text-[11px] text-stone-200 flex items-center gap-1 mt-0.5">
-                  <Clock className="w-3 h-3 text-[#D4AF37]" />
-                  {isNe ? "बिहान ८:०० – बेलुका ७:००" : "Open Daily: 8:00 AM – 7:00 PM"}
+            {/* Uncropped Full Shop Banner */}
+            <div className="relative bg-[#0B1215] border-b border-[#D4AF37]/30 shrink-0">
+              <div className="relative w-full aspect-[16/10] bg-[#0B1215]">
+                <Image
+                  src="/images/ark-banner.jpg"
+                  alt="ARK Decor Center Banner"
+                  fill
+                  sizes="380px"
+                  className="object-contain p-1"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close menu"
+                  className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/75 border border-[#D4AF37]/50 text-white flex items-center justify-center hover:bg-black cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="px-4 py-2.5 bg-[#0B1215] border-t border-white/10">
+                <p className="text-sm font-bold text-[#F3D98B]">ARK Decor Center</p>
+                <p className="text-[11px] text-stone-300 flex items-center gap-1.5 mt-0.5">
+                  <Clock className="w-3 h-3 text-[#D4AF37] shrink-0" />
+                  {isNe ? "बिहान ८:०० – बेलुका ७:०० (दैनिक)" : "Open Daily: 8:00 AM – 7:00 PM"}
                 </p>
               </div>
             </div>
@@ -259,7 +258,16 @@ export default function Navbar({
                 className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#1A272D] transition text-sm font-medium"
               >
                 <LayoutGrid className="w-4 h-4 text-[#D4AF37]" />
-                {isNe ? "सबै प्रोडक्टहरू (8)" : "All Products (8)"}
+                {isNe ? "सबै प्रोडक्टहरू" : "All Products"}
+              </a>
+
+              <a
+                href="/#calculator"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#1A272D] transition text-sm font-medium"
+              >
+                <Calculator className="w-4 h-4 text-[#D4AF37]" />
+                {isNe ? "मटेरियल क्यालकुलेटर" : "Material Calculator"}
               </a>
 
               <button

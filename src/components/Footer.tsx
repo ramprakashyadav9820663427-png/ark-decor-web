@@ -1,141 +1,204 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin, Phone, Mail, MessageCircle, Clock, ExternalLink } from "lucide-react";
-import { PRODUCTS, SHOP_CONFIG } from "@/data/products";
+import {
+  MapPin,
+  Clock,
+  Phone,
+  Mail,
+  MessageCircle,
+  ExternalLink,
+} from "lucide-react";
+
+const WHATSAPP_URL = `https://wa.me/9779804244395?text=${encodeURIComponent(
+  "Hello ARK Decor Center, I would like to inquire about materials and today's rates."
+)}`;
+
+const MAPS_LINK =
+  "https://www.google.com/maps/search/?api=1&query=Sangam+Road+Belchowk+Narayangadh+Chitwan+Nepal";
+
+const MAPS_EMBED =
+  "https://maps.google.com/maps?q=Sangam%20Road%20Belchowk%20Narayangadh%20Chitwan%20Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed";
+
+const PRODUCT_LINKS = [
+  { href: "/products/cement-board", label: "Cement Board" },
+  { href: "/products/waterproof-board", label: "Waterproof Board" },
+  { href: "/products/tiles-board", label: "Tiles Board" },
+  { href: "/products/gypsum-board", label: "Gypsum Board" },
+  { href: "/products/cornice-butta", label: "Cornice Butta" },
+  { href: "/products/wall-putty", label: "Wall Putty" },
+  { href: "/products/pop", label: "P.O.P. (Plaster of Paris)" },
+  { href: "/products/white-cement", label: "White Cement" },
+];
 
 export default function Footer() {
   return (
-    <footer id="contact" className="teal-gradient text-white pb-20 md:pb-0">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 items-start">
-          {/* Col 1: Brand & Hours */}
-          <div className="lg:col-span-4 space-y-4">
-            <div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#d4af5a]">
-                {SHOP_CONFIG.businessName}
-              </h2>
-              <p className="text-xs text-white/75 mt-1">
-                Proprietor: <strong className="text-white">{SHOP_CONFIG.proprietor}</strong>
+    <footer className="bg-[#0B1215] text-stone-200 border-t border-[#D4AF37]/30">
+      <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6">
+        {/* Column 1: Brand & Contact */}
+        <div className="lg:col-span-4 space-y-3.5">
+          <div>
+            <h3 className="text-xl font-bold tracking-wide text-[#F3D98B]">
+              ARK Decor Center
+            </h3>
+            <p className="text-xs text-stone-400 mt-0.5">
+              Proprietor: <span className="text-stone-200 font-medium">Ashok Jaiswal</span>
+            </p>
+          </div>
+
+          <div className="space-y-2.5 text-sm text-stone-300">
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
+              <p className="leading-snug">
+                Sangam Road, Belchowk, Narayangadh, Chitwan, Nepal
+                <span className="block text-xs text-stone-400 mt-0.5">
+                  Between Sahid Chowk &amp; Belchowk, opposite Hamro Bakery / Masjid Galli
+                </span>
               </p>
             </div>
 
-            <div className="space-y-2.5 text-sm text-white/85">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#d4af5a] shrink-0 mt-1" />
-                <div>
-                  <div>{SHOP_CONFIG.address}</div>
-                  <div className="text-xs text-white/60 mt-0.5">
-                    {SHOP_CONFIG.landmark}
-                  </div>
-                </div>
-              </div>
+            <div className="flex items-center gap-2.5 text-[#E8C96B] font-medium">
+              <Clock className="w-4 h-4 shrink-0" />
+              <span>Open Daily: 8:00 AM – 7:00 PM</span>
+            </div>
 
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[#d4af5a] shrink-0" />
-                <span>
-                  Open Daily: <strong className="text-white">{SHOP_CONFIG.openingHours}</strong>
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                <div className="flex flex-wrap gap-x-3">
-                  {SHOP_CONFIG.displayPhones.map((phone, i) => (
-                    <a
-                      key={phone}
-                      href={`https://wa.me/${
-                        i === 0
-                          ? SHOP_CONFIG.primaryWhatsApp
-                          : SHOP_CONFIG.secondaryWhatsApp
-                      }`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-emerald-300 hover:underline font-semibold"
-                    >
-                      +977 {phone}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#d4af5a] shrink-0" />
-                <a href={`tel:${SHOP_CONFIG.landline.replace("-", "")}`} className="hover:text-[#d4af5a]">
-                  Landline: {SHOP_CONFIG.landline}
+            <div className="flex items-start gap-2.5">
+              <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="flex flex-wrap gap-x-2 gap-y-1">
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-emerald-400 hover:text-emerald-300 font-medium transition"
+                >
+                  +977 9804244395
                 </a>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#d4af5a] shrink-0" />
-                <a href={`mailto:${SHOP_CONFIG.email}`} className="hover:text-[#d4af5a] break-all">
-                  {SHOP_CONFIG.email}
+                <span className="text-stone-500">•</span>
+                <a
+                  href="tel:+9779855040444"
+                  className="text-stone-200 hover:text-[#F3D98B] font-medium transition"
+                >
+                  +977 9855040444
                 </a>
               </div>
             </div>
-          </div>
 
-          {/* Col 2: All 8 Products */}
-          <div className="lg:col-span-2">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-[#d4af5a] mb-3">
-              Products
-            </h3>
-            <ul className="space-y-2 text-sm text-white/80">
-              {PRODUCTS.map((p) => (
-                <li key={p.id}>
-                  <Link href={`/products/${p.id}`} className="hover:text-[#d4af5a] transition">
-                    {p.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 3: Company & Policies */}
-          <div className="lg:col-span-2">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-[#d4af5a] mb-3">
-              Information
-            </h3>
-            <ul className="space-y-2 text-sm text-white/80">
-              <li><Link href="/" className="hover:text-[#d4af5a]">Home</Link></li>
-              <li><a href="#products" className="hover:text-[#d4af5a]">All Products</a></li>
-              <li><a href="#estimator" className="hover:text-[#d4af5a]">Material Calculator</a></li>
-              <li><Link href="/privacy-policy" className="hover:text-[#d4af5a]">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:text-[#d4af5a]">Terms of Service</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 4: Live Google Map */}
-          <div className="lg:col-span-4 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-[#d4af5a]">
-                Find Us on Map
-              </h3>
+            <div className="flex items-center gap-2.5">
+              <Phone className="w-4 h-4 text-[#D4AF37] shrink-0" />
               <a
-                href={SHOP_CONFIG.mapsLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-emerald-300 hover:underline font-semibold"
+                href="tel:056596904"
+                className="text-stone-200 hover:text-[#F3D98B] transition"
               >
-                Open Maps <ExternalLink className="w-3 h-3" />
+                Landline: 056-596904
               </a>
             </div>
-            <div className="rounded-2xl overflow-hidden border border-white/15 bg-white/5 h-52 shadow-lg">
-              <iframe
-                title="ARK Decor Center Location Map"
-                src={SHOP_CONFIG.mapsEmbed}
-                className="w-full h-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+
+            <div className="flex items-center gap-2.5">
+              <Mail className="w-4 h-4 text-[#D4AF37] shrink-0" />
+              <a
+                href="mailto:arkdecorcenter395@gmail.com"
+                className="text-stone-200 hover:text-[#F3D98B] transition break-all"
+              >
+                arkdecorcenter395@gmail.com
+              </a>
             </div>
+          </div>
+        </div>
+
+        {/* Column 2: Products */}
+        <div className="lg:col-span-2">
+          <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#D4AF37] mb-3.5">
+            Products
+          </h4>
+          <ul className="space-y-2 text-sm">
+            {PRODUCT_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-stone-300 hover:text-[#F3D98B] transition"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Column 3: Information */}
+        <div className="lg:col-span-2">
+          <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#D4AF37] mb-3.5">
+            Information
+          </h4>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <Link href="/" className="text-stone-300 hover:text-[#F3D98B] transition">
+                Home
+              </Link>
+            </li>
+            <li>
+              <a href="/#products" className="text-stone-300 hover:text-[#F3D98B] transition">
+                All Products
+              </a>
+            </li>
+            <li>
+              <Link
+                href="/#calculator"
+                className="text-stone-300 hover:text-[#F3D98B] transition"
+              >
+                Material Calculator
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/privacy-policy"
+                className="text-stone-300 hover:text-[#F3D98B] transition"
+              >
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/terms"
+                className="text-stone-300 hover:text-[#F3D98B] transition"
+              >
+                Terms of Service
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* Column 4: Live Map */}
+        <div className="lg:col-span-4">
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+              Find Us on Map
+            </h4>
+            <a
+              href={MAPS_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 font-medium transition"
+            >
+              Open Maps
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+          <div className="w-full h-48 rounded-2xl overflow-hidden border border-[#D4AF37]/30 bg-[#152026] shadow-lg">
+            <iframe
+              title="ARK Decor Center Location Map"
+              src={MAPS_EMBED}
+              className="w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </div>
         </div>
       </div>
 
-      <div className="border-t border-white/10 bg-[#0b181d]/80">
-        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-[11px] text-white/60">
-          © 2026 {SHOP_CONFIG.businessName} · Prop. {SHOP_CONFIG.proprietor} · {SHOP_CONFIG.address}
+      {/* Bottom Copyright Bar */}
+      <div className="border-t border-white/10 bg-[#070C0E]">
+        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-xs text-stone-400">
+          © 2026 ARK Decor Center • Prop. Ashok Jaiswal • Sangam Road, Belchowk, Narayangadh, Chitwan, Nepal
         </div>
       </div>
     </footer>
