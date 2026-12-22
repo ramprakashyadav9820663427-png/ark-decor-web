@@ -21,6 +21,7 @@ import Navbar, { type Lang } from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import ProductCard from "@/components/ProductCard";
 import CartDrawer, { type CartItem } from "@/components/CartDrawer";
+import InstallationService from "@/components/InstallationService";
 import MaterialCalculator from "@/components/MaterialCalculator";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
@@ -149,7 +150,6 @@ export default function HomePage() {
 
   const handleSearchChange = (val: string) => {
     setSearchQuery(val);
-    // Search across all 30 products instead of getting stuck in one category
     if (val.trim() && activeCategory !== "All") {
       setActiveCategory("All");
     }
@@ -449,6 +449,9 @@ export default function HomePage() {
             </div>
           )}
         </section>
+
+        {/* Supply + Installation / With-Fitting Service Section */}
+        <InstallationService lang={lang} />
 
         {/* Material Calculator Section */}
         <section
