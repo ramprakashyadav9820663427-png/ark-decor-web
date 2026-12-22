@@ -1,35 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), "Inter", sans-serif;
-  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-jakarta), var(--font-devanagari), "Noto Sans Devanagari", system-ui, sans-serif;
 }
 
-html,
-body {
-  max-width: 100%;
+html {
+  scroll-behavior: smooth;
   overflow-x: hidden;
-  -webkit-tap-highlight-color: transparent;
 }
 
-.gold-gradient {
-  background: linear-gradient(135deg, #e2c170 0%, #c69a3d 100%);
-}
-
-.teal-gradient {
-  background: linear-gradient(145deg, #102127 0%, #1b3a44 55%, #234955 100%);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Smooth momentum scroll on mobile */
-* {
-  -webkit-overflow-scrolling: touch;
+body {
+  font-family: var(--font-jakarta), var(--font-devanagari), "Noto Sans Devanagari", system-ui, sans-serif;
+  overflow-x: hidden;
 }

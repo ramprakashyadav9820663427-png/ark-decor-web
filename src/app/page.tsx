@@ -17,6 +17,7 @@ import Navbar, { type Lang } from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import ProductCard, { type CatalogItem } from "@/components/ProductCard";
 import Footer from "@/components/Footer";
+import FloatingContact from "@/components/FloatingContact";
 
 const WHATSAPP_NUMBER = "9779804244395";
 
@@ -28,8 +29,8 @@ const CATALOG: CatalogItem[] = [
     category: "Boards",
     categoryNe: "बोर्ड",
     image: "/images/cement-board.jpg",
-    description: "Strong, weather-resistant fiber cement boards for partitions, walls, and ceilings.",
-    descriptionNe: "पार्टिसन, भित्ता र सिलिङको लागि बलियो र मौसम प्रतिरोधी सिमेन्ट बोर्ड।",
+    description: "Strong, weather-resistant fiber cement boards for walls and partitions.",
+    descriptionNe: "भित्ता र पार्टिसनको लागि बलियो र मौसम प्रतिरोधी सिमेन्ट बोर्ड।",
     price: null,
     unit: "Sheet",
     unitNe: "सिट",
@@ -37,13 +38,13 @@ const CATALOG: CatalogItem[] = [
   },
   {
     id: "waterproof-board",
-    name: "Water Proof Board",
+    name: "Waterproof Board",
     nameNe: "वाटरप्रुफ बोर्ड",
     category: "Boards",
     categoryNe: "बोर्ड",
     image: "/images/waterproof-board.jpg",
-    description: "Moisture-resistant boards ideal for kitchens, bathrooms, and humid areas.",
-    descriptionNe: "भान्सा, बाथरुम र ओसिलो ठाउँको लागि उपयुक्त वाटरप्रुफ बोर्ड।",
+    description: "Moisture-resistant boards ideal for kitchens, bathrooms, and damp walls.",
+    descriptionNe: "भान्सा, बाथरुम र ओसिलो भित्ताको लागि उपयुक्त वाटरप्रुफ बोर्ड।",
     price: null,
     unit: "Sheet",
     unitNe: "सिट",
@@ -56,8 +57,8 @@ const CATALOG: CatalogItem[] = [
     category: "Ceilings",
     categoryNe: "सिलिङ",
     image: "/images/tiles-board.jpg",
-    description: "Clean, modular ceiling tile boards for offices, showrooms, and modern homes.",
-    descriptionNe: "अफिस, शोरुम र आधुनिक घरको लागि सफा सिलिङ टाइल्स बोर्ड।",
+    description: "Clean modular ceiling tile boards for offices, showrooms, and homes.",
+    descriptionNe: "अफिस, शोरुम र घरको लागि सफा सिलिङ टाइल्स बोर्ड।",
     price: null,
     unit: "Box / Piece",
     unitNe: "बक्स / पिस",
@@ -69,21 +70,21 @@ const CATALOG: CatalogItem[] = [
     category: "Ceilings",
     categoryNe: "सिलिङ",
     image: "/images/gypsum-board.jpg",
-    description: "Smooth, lightweight false ceiling and partition gypsum boards.",
-    descriptionNe: "चिल्लो र हलुका फल्स सिलिङ तथा पार्टिसन जिप्सम बोर्ड।",
+    description: "Smooth, lightweight gypsum sheets for modern false ceilings and walls.",
+    descriptionNe: "आधुनिक फल्स सिलिङ र पार्टिसनको लागि चिल्लो जिप्सम बोर्ड।",
     price: null,
     unit: "Sheet",
     unitNe: "सिट",
     badge: "Best Seller",
   },
   {
-    id: "carnis-butta",
-    name: "Carnis Butta",
+    id: "cornice-butta",
+    name: "Cornice Butta",
     nameNe: "कार्निस बुट्टा",
     category: "Decor",
     categoryNe: "डेकोर",
     image: "/images/carnis-butta.jpg",
-    description: "Decorative ceiling cornice mouldings and floral designs for luxury interiors.",
+    description: "Decorative ceiling cornice moldings and floral designs for luxury rooms.",
     descriptionNe: "आकर्षक सिलिङको लागि बुट्टादार कार्निस र डिजाइनहरू।",
     price: null,
     unit: "Piece",
@@ -96,7 +97,7 @@ const CATALOG: CatalogItem[] = [
     category: "Wall Finish",
     categoryNe: "वाल फिनिस",
     image: "/images/wall-putty.jpg",
-    description: "Ultra-smooth interior and exterior wall putty for a flawless paint finish.",
+    description: "Smooth interior and exterior putty for a flawless paint-ready surface.",
     descriptionNe: "रंगरोगन अघि भित्ता चिल्लो बनाउने उत्कृष्ट वाल पुट्टी।",
     price: null,
     unit: "Bag",
@@ -109,7 +110,7 @@ const CATALOG: CatalogItem[] = [
     category: "Decor",
     categoryNe: "डेकोर",
     image: "/images/pop.jpg",
-    description: "Fine-grade Plaster of Paris for crisp ceiling mouldings and interior detailing.",
+    description: "Fine Plaster of Paris for crisp ceiling moldings and smooth detailing.",
     descriptionNe: "सिलिङ डिजाइन र फिनिसिङको लागि गुणस्तरीय पी.ओ.पी.।",
     price: null,
     unit: "Bag",
@@ -122,7 +123,7 @@ const CATALOG: CatalogItem[] = [
     category: "Wall Finish",
     categoryNe: "वाल फिनिस",
     image: "/images/white-cement.jpg",
-    description: "Bright white cement for tile joints, base coats, and smooth decorative surfaces.",
+    description: "Bright white cement for tile joints, base coats, and smooth finishes.",
     descriptionNe: "टाइल जोइन्ट, बेस कोट र चिल्लो फिनिसिङको लागि ह्वाइट सिमेन्ट।",
     price: null,
     unit: "Bag",
@@ -320,7 +321,9 @@ export default function HomePage() {
                     +977 9855040444
                   </a>
                   <span>•</span>
-                  <span>056-596904</span>
+                  <a href="tel:056596904" className="hover:text-[#F3D98B] font-medium">
+                    056-596904
+                  </a>
                 </div>
               </div>
               <div className="flex items-center gap-3 text-stone-200">
@@ -338,6 +341,7 @@ export default function HomePage() {
       </main>
 
       <Footer />
+      <FloatingContact />
 
       {/* Slide-Over Order List Drawer */}
       {cartOpen && (

@@ -1,49 +1,51 @@
-import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  weight: ["600", "700"],
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-devanagari",
   display: "swap",
 });
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#102127",
-};
 
 export const metadata: Metadata = {
-  title: "ARK Decor Center | Narayangadh, Chitwan — Interior & Board Specialists",
+  title: "ARK Decor Center | Narayangadh, Chitwan — Boards, Gypsum & Wall Materials",
   description:
-    "Cement Board, Water Proof Board, Tiles Board, Gypsum Board, Carnis Butta, Wall Putty, P.O.P. & White Cement in Narayangadh, Chitwan. Order directly on WhatsApp.",
-  openGraph: {
-    title: "ARK Decor Center — Narayangadh, Chitwan",
-    description:
-      "Premium walls, ceilings & interior materials. Direct wholesale & retail orders via WhatsApp.",
-    type: "website",
-  },
+    "Wholesale & retail showroom in Sangam Road, Belchowk, Narayangadh, Chitwan for Cement Board, Waterproof Board, Tiles Board, Gypsum Board, Cornice Butta, Wall Putty, P.O.P., and White Cement. Proprietor: Ashok Jaiswal.",
+  keywords: [
+    "ARK Decor Center",
+    "Narayangadh",
+    "Bharatpur",
+    "Chitwan",
+    "Gypsum Board Nepal",
+    "Cement Board",
+    "Waterproof Board",
+    "Cornice Butta",
+    "Wall Putty",
+    "POP",
+    "White Cement",
+  ],
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${playfair.variable} scroll-smooth overflow-x-hidden`}
+      className={`${plusJakarta.variable} ${notoDevanagari.variable}`}
     >
-      <body className="font-sans antialiased bg-[#f7f5f0] text-[#102127] overflow-x-hidden selection:bg-[#d4af5a] selection:text-[#102127]">
+      <body className="antialiased bg-[#F6F5F1] text-[#111A1E] overflow-x-hidden">
         {children}
       </body>
     </html>

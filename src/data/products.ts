@@ -70,7 +70,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "waterproof-board",
-    name: "Water Proof Board",
+    name: "Waterproof Board",
     nameNe: "वाटर प्रुफ बोर्ड",
     category: "Boards",
     badge: "Best Seller",
@@ -147,8 +147,8 @@ export const PRODUCTS: Product[] = [
     unitLabel: "Sheets",
   },
   {
-    id: "carnis-butta",
-    name: "Carnis Butta",
+    id: "cornice-butta",
+    name: "Cornice Butta",
     nameNe: "कर्निस बुट्टा",
     category: "Cornice & P.O.P.",
     badge: "Signature Art",

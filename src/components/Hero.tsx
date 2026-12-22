@@ -49,7 +49,7 @@ export default function Hero({ lang }: HeroProps) {
           <p className="text-sm sm:text-base text-stone-300 max-w-xl leading-relaxed">
             {isNe
               ? "सिमेन्ट बोर्ड, वाटरप्रुफ बोर्ड, टाइल्स बोर्ड, जिप्सम बोर्ड, कार्निस बुट्टा, वाल पुट्टी, P.O.P. र ह्वाइट सिमेन्ट — सिधै WhatsApp बाट थोक तथा खुद्रा अर्डर गर्नुहोस्।"
-              : "Wholesale & retail showroom in Chitwan for Cement Board, Waterproof Board, Tiles Board, Gypsum Board, Carnis Butta, Wall Putty, P.O.P., and White Cement — order directly on WhatsApp."}
+              : "Wholesale & retail showroom in Chitwan for Cement Board, Waterproof Board, Tiles Board, Gypsum Board, Cornice Butta, Wall Putty, P.O.P., and White Cement — order directly on WhatsApp."}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
