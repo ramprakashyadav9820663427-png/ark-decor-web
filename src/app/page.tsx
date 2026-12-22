@@ -147,6 +147,14 @@ export default function HomePage() {
     [cartItems]
   );
 
+  const handleSearchChange = (val: string) => {
+    setSearchQuery(val);
+    // Search across all 30 products instead of getting stuck in one category
+    if (val.trim() && activeCategory !== "All") {
+      setActiveCategory("All");
+    }
+  };
+
   const handleAddToCart = (product: CatalogProduct) => {
     const key = `${product.id}::default`;
     setCartItems((prev) => {
@@ -199,7 +207,7 @@ export default function HomePage() {
     const putty = CATALOG.find((p) => p.id === "wall-putty");
 
     setCartItems((prev) => {
-      let next = [...prev];
+      const next = [...prev];
 
       if (gypsum && gypsumSheets > 0) {
         const key = `${gypsum.id}::estimate`;
@@ -266,15 +274,7 @@ export default function HomePage() {
         cartCount={totalCartCount}
         onOpenCart={() => setCartOpen(true)}
         searchQuery={searchQuery}
-        onSearchChange={(val) => {
-          setSearchQuery(val);
-          if (val.trim()) {
-            const el = document.getElementById("catalog");
-            if (el && window.scrollY < 200) {
-              el.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-          }
-        }}
+        onSearchChange={handleSearchChange}
       />
 
       <main>
@@ -376,7 +376,7 @@ export default function HomePage() {
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder={
                     isNe
                       ? "बोर्ड, पेन्ट, टायल खोज्नुहोस्..."
