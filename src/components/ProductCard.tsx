@@ -2,121 +2,144 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Plus, ArrowRight, MessageCircle } from "lucide-react";
-import type { Lang } from "./Navbar";
-
-export interface CatalogItem {
-  id: string;
-  name: string;
-  nameNe: string;
-  category: string;
-  categoryNe: string;
-  image: string;
-  description: string;
-  descriptionNe: string;
-  price: number | null;
-  unit: string;
-  unitNe: string;
-  badge?: string;
-}
-
-interface ProductCardProps {
-  product: CatalogItem;
-  lang: Lang;
-  onAddToCart: (product: CatalogItem) => void;
-}
+import { ArrowRight, Check, MessageCircle, Plus } from "lucide-react";
+import type { CatalogProduct } from "@/data/catalog";
 
 const WHATSAPP_NUMBER = "9779804244395";
+
+interface ProductCardProps {
+  product: CatalogProduct;
+  lang: "en" | "ne";
+  inList?: boolean;
+  onAdd?: (product: CatalogProduct) => void;
+}
 
 export default function ProductCard({
   product,
   lang,
-  onAddToCart,
+  inList = false,
+  onAdd,
 }: ProductCardProps) {
   const isNe = lang === "ne";
 
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hello ARK Decor Center, please share today's rate for ${product.name} (${product.unit}).`
+  const title = isNe ? product.nameNe : product.name;
+  const subtitle = isNe ? product.subtitleNe : product.subtitle;
+  const category = isNe ? product.categoryNe : product.category;
+  const description = isNe ? product.descriptionNe : product.description;
+  const unit = isNe ? product.unitNe : product.unit;
+
+  const waMessage = isNe
+    ? `नमस्ते ARK Decor Center, मलाई "${product.nameNe} (${product.name})" को अहिलेको रेट र स्टक जानकारी चाहियो।`
+    : `Hello ARK Decor Center, please share the latest rate and availability for "${product.name}".`;
+
+  const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    waMessage
   )}`;
 
   return (
-    <article className="group rounded-2xl bg-white border border-stone-200 hover:border-[#C9A227] shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
-      {/* Uniform Clickable Image -> Dedicated Product Page */}
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E5E0D5] bg-white shadow-[0_2px_10px_rgba(14,22,26,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/70 hover:shadow-[0_14px_30px_rgba(14,22,26,0.12)]">
+      {/* Product Image Area */}
       <Link
         href={`/products/${product.id}`}
-        className="relative block aspect-[4/3] w-full bg-[#111A1E] overflow-hidden"
+        className="relative block aspect-[4/3] w-full overflow-hidden bg-[#F4F1EA]"
+        aria-label={title}
       >
         <Image
           src={product.image}
-          alt={product.name}
+          alt={title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          quality={80}
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
-        {product.badge && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#111A1E]/90 text-[#F3D98B] text-[10px] font-bold uppercase tracking-wider border border-[#D4AF37]/45">
-            {product.badge}
-          </span>
-        )}
-      </Link>
 
-      {/* Content */}
-      <div className="p-4 flex flex-col flex-1">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9A7B16]">
-          {isNe ? product.categoryNe : product.category}
+        {/* Subtle bottom gradient for polish */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0E161A]/35 to-transparent" />
+
+        {/* Category Pill (Top Left) */}
+        <span className="absolute left-3 top-3 max-w-[65%] truncate rounded-full bg-[#0E161A]/85 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-[#F3D98B] backdrop-blur-sm">
+          {category}
         </span>
 
-        <Link
-          href={`/products/${product.id}`}
-          className="mt-1 text-base font-bold text-[#111A1E] group-hover:text-[#9A7B16] transition leading-snug"
-        >
-          {isNe ? product.nameNe : product.name}
+        {/* Optional Feature Badge (Top Right) */}
+        {product.badge ? (
+          <span className="absolute right-3 top-3 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#E8C96B] px-2.5 py-1 text-[10px] font-bold text-[#0E161A] shadow-sm">
+            {product.badge}
+          </span>
+        ) : null}
+      </Link>
+
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        {/* Title + Subtitle */}
+        <Link href={`/products/${product.id}`} className="block">
+          <h3 className="line-clamp-2 text-[16px] font-bold leading-snug text-[#0E161A] transition-colors group-hover:text-[#8A6D1F] sm:text-[17px]">
+            {title}
+          </h3>
+          {subtitle ? (
+            <p className="mt-1 line-clamp-1 text-xs font-semibold text-[#8A6D1F]">
+              {subtitle}
+            </p>
+          ) : null}
         </Link>
 
-        <p className="mt-1.5 text-xs sm:text-[13px] text-stone-600 leading-relaxed flex-1">
-          {isNe ? product.descriptionNe : product.description}
+        {/* Description */}
+        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
+          {description}
         </p>
 
-        {/* Clickable Rate on WhatsApp + Details */}
-        <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-          {product.price !== null ? (
-            <p className="text-sm font-bold text-[#111A1E]">
-              Rs. {product.price}{" "}
-              <span className="text-xs font-normal text-stone-500">
-                / {isNe ? product.unitNe : product.unit}
-              </span>
-            </p>
-          ) : (
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-[11px] font-semibold transition"
-            >
-              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{isNe ? "WhatsApp मा रेट" : "Rate on WhatsApp"}</span>
-            </a>
-          )}
-
-          <Link
-            href={`/products/${product.id}`}
-            className="text-xs font-semibold text-[#111A1E] hover:text-[#9A7B16] inline-flex items-center gap-1 shrink-0"
+        {/* Price / Rate on WhatsApp Row */}
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EFECE4] pt-3">
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-w-0 items-center gap-1.5 rounded-lg bg-[#FDF8E7] px-2.5 py-1.5 text-xs font-bold text-[#7A5E14] ring-1 ring-[#D4AF37]/45 transition-colors hover:bg-[#D4AF37] hover:text-[#0E161A]"
           >
-            {isNe ? "विवरण" : "Details"}
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
+              {isNe ? "दर WhatsApp मा" : "Rate on WhatsApp"}
+            </span>
+          </a>
+
+          {unit ? (
+            <span className="shrink-0 rounded-md bg-[#F4F1EA] px-2 py-1 text-[10px] font-semibold text-slate-600">
+              {unit}
+            </span>
+          ) : null}
         </div>
 
-        {/* Add to Order CTA */}
-        <button
-          type="button"
-          onClick={() => onAddToCart(product)}
-          className="mt-3 w-full py-2.5 rounded-xl bg-[#111A1E] hover:bg-[#C9A227] text-[#F3D98B] hover:text-[#10181C] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          {isNe ? "अर्डर लिस्टमा थप्नुहोस्" : "Add to Order List"}
-        </button>
+        {/* Actions */}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Link
+            href={`/products/${product.id}`}
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#0E161A]/15 bg-[#F8F6F1] px-3 py-2.5 text-xs font-semibold text-[#0E161A] transition-colors hover:border-[#0E161A] hover:bg-[#0E161A] hover:text-white"
+          >
+            <span>{isNe ? "विवरण" : "Details"}</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => onAdd?.(product)}
+            className={`inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-bold transition-all ${
+              inList
+                ? "bg-[#15803D] text-white shadow-sm hover:bg-[#166534]"
+                : "bg-[#0E161A] text-[#F3D98B] shadow-sm hover:bg-[#1B2A32]"
+            }`}
+          >
+            {inList ? (
+              <>
+                <Check className="h-3.5 w-3.5 shrink-0" />
+                <span>{isNe ? "थपियो" : "Added"}</span>
+              </>
+            ) : (
+              <>
+                <Plus className="h-3.5 w-3.5 shrink-0" />
+                <span>{isNe ? "थप्नुहोस्" : "Add to List"}</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </article>
   );

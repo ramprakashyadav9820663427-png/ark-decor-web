@@ -1,22 +1,25 @@
 import type { MetadataRoute } from "next";
-import { SHOP_CONFIG } from "@/data/products";
+import { CATALOG } from "@/data/catalog";
+
+const BASE_URL = "https://www.arkdecorcenter.shop";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+
+  const productUrls: MetadataRoute.Sitemap = CATALOG.map((product) => ({
+    url: `${BASE_URL}/products/${product.id}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
   return [
     {
-      url: SHOP_CONFIG.websiteUrl,
-      changeFrequency: "weekly",
+      url: BASE_URL,
+      lastModified: now,
+      changeFrequency: "daily",
       priority: 1,
     },
-    {
-      url: `${SHOP_CONFIG.websiteUrl}/privacy-policy`,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    {
-      url: `${SHOP_CONFIG.websiteUrl}/terms`,
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
+    ...productUrls,
   ];
 }
