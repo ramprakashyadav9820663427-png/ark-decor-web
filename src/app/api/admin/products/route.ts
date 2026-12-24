@@ -105,6 +105,80 @@ export async function POST(req: NextRequest) {
   }
 }
 
+export async function PUT(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const id = typeof body?.id === "string" ? body.id.trim() : "";
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const category =
+      typeof body?.category === "string" ? body.category.trim() : "";
+    const image = typeof body?.image === "string" ? body.image.trim() : "";
+
+    if (!id || !name || !category || !image) {
+      return NextResponse.json(
+        { error: "ID, name, category, and image are required" },
+        { status: 400 }
+      );
+    }
+
+    const rawPrice = body?.price;
+    let price: number | null = null;
+    if (rawPrice !== "" && rawPrice !== null && rawPrice !== undefined) {
+      const parsed = Number(rawPrice);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        price = parsed;
+      }
+    }
+
+    await connectDB();
+
+    const updated = await Product.findByIdAndUpdate(
+      id,
+      {
+        name,
+        nameNe: typeof body?.nameNe === "string" ? body.nameNe.trim() : "",
+        subtitle: typeof body?.subtitle === "string" ? body.subtitle.trim() : "",
+        subtitleNe:
+          typeof body?.subtitleNe === "string" ? body.subtitleNe.trim() : "",
+        category,
+        categoryNe:
+          typeof body?.categoryNe === "string" ? body.categoryNe.trim() : "",
+        image,
+        description:
+          typeof body?.description === "string" ? body.description.trim() : "",
+        descriptionNe:
+          typeof body?.descriptionNe === "string" ? body.descriptionNe.trim() : "",
+        price,
+        unit:
+          typeof body?.unit === "string" && body.unit.trim()
+            ? body.unit.trim()
+            : "Unit",
+        unitNe:
+          typeof body?.unitNe === "string" && body.unitNe.trim()
+            ? body.unitNe.trim()
+            : "एकाइ",
+        badge: typeof body?.badge === "string" ? body.badge.trim() : "",
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ product: updated }, { status: 200 });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to update product" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(req: NextRequest) {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

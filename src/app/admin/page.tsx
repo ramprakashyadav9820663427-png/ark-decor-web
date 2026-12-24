@@ -1,21 +1,31 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   ExternalLink,
-  Eye,
-  EyeOff,
   ImagePlus,
+  Layers,
   Loader2,
   Lock,
   LogOut,
-  Package,
+  MessageCircle,
+  Pencil,
   Plus,
+  RefreshCw,
+  Search,
   ShieldCheck,
   Trash2,
+  X,
 } from "lucide-react";
+
+const CATEGORY_OPTIONS = [
+  { id: "Boards & Ceilings", ne: "बोर्ड र सिलिङ" },
+  { id: "Wall Panels & ACP", ne: "वाल प्यानल र ACP" },
+  { id: "Paints & Primers", ne: "पेन्ट र प्राइमर" },
+  { id: "Wall Finish & Decor", ne: "वाल फिनिस र डेकोर" },
+  { id: "Hardware & Tools", ne: "हार्डवेयर र टूल्स" },
+];
 
 interface AdminProduct {
   _id: string;
@@ -23,90 +33,85 @@ interface AdminProduct {
   name: string;
   nameNe?: string;
   subtitle?: string;
+  subtitleNe?: string;
   category: string;
+  categoryNe?: string;
   image: string;
   description?: string;
-  price: number | null;
+  descriptionNe?: string;
+  price?: number | null;
   unit?: string;
+  unitNe?: string;
   badge?: string;
   createdAt?: string;
 }
 
-const CATEGORY_OPTIONS = [
-  "Boards & Ceilings",
-  "Wall Panels & ACP",
-  "Paints & Primers",
-  "Wall Finish & Decor",
-  "Hardware & Tools",
-];
+const EMPTY_FORM = {
+  name: "",
+  nameNe: "",
+  category: "Boards & Ceilings",
+  subtitle: "",
+  price: "",
+  unit: "Length",
+  badge: "",
+  description: "",
+  image: "",
+};
 
 export default function AdminPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
-
-  // Login state
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState("");
 
-  // Dashboard state
   const [products, setProducts] = useState<AdminProduct[]>([]);
-  const [loadingProducts, setLoadingProducts] = useState(false);
+  const [listLoading, setListLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterCategory, setFilterCategory] = useState("All");
+
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{
-    type: "ok" | "err";
+    type: "success" | "error";
     text: string;
   } | null>(null);
 
-  // New product form
-  const [name, setName] = useState("");
-  const [nameNe, setNameNe] = useState("");
-  const [subtitle, setSubtitle] = useState("");
-  const [category, setCategory] = useState(CATEGORY_OPTIONS[0]);
-  const [price, setPrice] = useState("");
-  const [unit, setUnit] = useState("Sheet");
-  const [badge, setBadge] = useState("");
-  const [description, setDescription] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const formTopRef = useRef<HTMLDivElement | null>(null);
 
-  const loadProducts = useCallback(async () => {
-    setLoadingProducts(true);
+  const showStatus = (type: "success" | "error", text: string) => {
+    setStatusMsg({ type, text });
+    window.setTimeout(() => {
+      setStatusMsg((curr) => (curr?.text === text ? null : curr));
+    }, 4500);
+  };
+
+  const fetchProducts = async () => {
+    setListLoading(true);
     try {
       const res = await fetch("/api/admin/products", { cache: "no-store" });
       if (res.status === 401) {
         setAuthenticated(false);
         return;
       }
+      if (!res.ok) throw new Error("Failed");
       const data = await res.json();
-      if (Array.isArray(data?.products)) {
-        setProducts(data.products);
-      }
+      setProducts(Array.isArray(data?.products) ? data.products : []);
+      setAuthenticated(true);
     } catch {
-      setStatusMsg({ type: "err", text: "Could not load products." });
+      showStatus("error", "Products load karne me dikkat aayi.");
     } finally {
-      setLoadingProducts(false);
+      setListLoading(false);
+      setAuthChecked(true);
     }
-  }, []);
+  };
 
   useEffect(() => {
-    async function checkSession() {
-      try {
-        const res = await fetch("/api/admin/login", { cache: "no-store" });
-        const data = await res.json();
-        if (data?.authenticated) {
-          setAuthenticated(true);
-          loadProducts();
-        }
-      } catch {
-        setAuthenticated(false);
-      } finally {
-        setAuthChecked(true);
-      }
-    }
-    checkSession();
-  }, [loadProducts]);
+    fetchProducts();
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,31 +125,30 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setLoginError(data?.error || "Login failed");
+        setLoginError(data?.error || "Wrong password. Please try again.");
         return;
       }
-      setAuthenticated(true);
       setPassword("");
-      loadProducts();
+      setAuthenticated(true);
+      await fetchProducts();
     } catch {
-      setLoginError("Network error. Please try again.");
+      setLoginError("Server error. Please try again.");
     } finally {
       setLoginLoading(false);
     }
   };
 
-  const handleLogout = async () => {
-    await fetch("/api/admin/login", { method: "DELETE" });
+  const handleLogout = () => {
+    document.cookie =
+      "ark_admin_session=; path=/; max-age=0; samesite=strict";
     setAuthenticated(false);
     setProducts([]);
+    setEditingId(null);
+    setForm(EMPTY_FORM);
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleImageUpload = async (file: File) => {
     setUploading(true);
-    setStatusMsg(null);
-
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -154,92 +158,146 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (!res.ok || !data?.url) {
-        setStatusMsg({
-          type: "err",
-          text: data?.error || "Image upload failed.",
-        });
+        showStatus("error", data?.error || "Photo upload failed.");
         return;
       }
-      setImageUrl(data.url);
-      setStatusMsg({ type: "ok", text: "Photo uploaded to Cloudinary!" });
+      setForm((prev) => ({ ...prev, image: data.url }));
+      showStatus("success", "Photo Cloudinary par upload ho gayi!");
     } catch {
-      setStatusMsg({ type: "err", text: "Upload failed. Check connection." });
+      showStatus("error", "Photo upload failed.");
     } finally {
       setUploading(false);
     }
   };
 
-  const handleSaveProduct = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatusMsg(null);
-
-    if (!name.trim() || !imageUrl.trim()) {
-      setStatusMsg({
-        type: "err",
-        text: "Product name and photo are required.",
-      });
+    if (!form.image.trim()) {
+      showStatus("error", "Pehle product ki photo upload karein.");
+      return;
+    }
+    if (!form.name.trim()) {
+      showStatus("error", "Product ka naam (English) zaroori hai.");
       return;
     }
 
     setSaving(true);
     try {
+      const catObj = CATEGORY_OPTIONS.find((c) => c.id === form.category);
+      const payload = {
+        ...(editingId ? { id: editingId } : {}),
+        name: form.name.trim(),
+        nameNe: form.nameNe.trim(),
+        category: form.category,
+        categoryNe: catObj?.ne || "",
+        subtitle: form.subtitle.trim(),
+        price: form.price.trim() === "" ? null : Number(form.price),
+        unit: form.unit.trim() || "Unit",
+        badge: form.badge.trim(),
+        description: form.description.trim(),
+        image: form.image.trim(),
+      };
+
       const res = await fetch("/api/admin/products", {
-        method: "POST",
+        method: editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          nameNe: nameNe.trim(),
-          subtitle: subtitle.trim(),
-          category,
-          price: price.trim() === "" ? null : Number(price),
-          unit: unit.trim() || "Unit",
-          badge: badge.trim(),
-          description: description.trim(),
-          image: imageUrl.trim(),
-        }),
+        body: JSON.stringify(payload),
       });
+
       const data = await res.json();
       if (!res.ok) {
-        setStatusMsg({
-          type: "err",
-          text: data?.error || "Failed to save product.",
-        });
+        showStatus("error", data?.error || "Save failed. Please try again.");
         return;
       }
 
-      setStatusMsg({ type: "ok", text: "Product saved to MongoDB!" });
-      setName("");
-      setNameNe("");
-      setSubtitle("");
-      setPrice("");
-      setBadge("");
-      setDescription("");
-      setImageUrl("");
-      loadProducts();
+      if (editingId) {
+        setProducts((prev) =>
+          prev.map((p) => (p._id === editingId ? data.product : p))
+        );
+        showStatus("success", "Product update ho gaya! Live site par dikhega.");
+      } else {
+        setProducts((prev) => [data.product, ...prev]);
+        showStatus("success", "Naya product save ho gaya! Live site par aa gaya.");
+      }
+
+      setEditingId(null);
+      setForm(EMPTY_FORM);
     } catch {
-      setStatusMsg({ type: "err", text: "Could not save product." });
+      showStatus("error", "Network error while saving.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (!window.confirm(`Delete "${title}" from database?`)) return;
-    setStatusMsg(null);
+  const handleStartEdit = (product: AdminProduct) => {
+    setEditingId(product._id);
+    setForm({
+      name: product.name || "",
+      nameNe: product.nameNe || "",
+      category: product.category || "Boards & Ceilings",
+      subtitle: product.subtitle || "",
+      price:
+        typeof product.price === "number" && Number.isFinite(product.price)
+          ? String(product.price)
+          : "",
+      unit: product.unit || "Unit",
+      badge: product.badge || "",
+      description: product.description || "",
+      image: product.image || "",
+    });
+    formTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+  };
+
+  const handleDelete = async (product: AdminProduct) => {
+    const ok = window.confirm(
+      `Kya aap "${product.name}" ko pakka delete karna chahte hain?`
+    );
+    if (!ok) return;
+
     try {
-      const res = await fetch(`/api/admin/products?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `/api/admin/products?id=${encodeURIComponent(product._id)}`,
+        { method: "DELETE" }
+      );
       if (!res.ok) {
-        setStatusMsg({ type: "err", text: "Delete failed." });
+        showStatus("error", "Delete failed.");
         return;
       }
-      setProducts((prev) => prev.filter((p) => p._id !== id));
-      setStatusMsg({ type: "ok", text: `Deleted "${title}".` });
+      setProducts((prev) => prev.filter((p) => p._id !== product._id));
+      if (editingId === product._id) {
+        setEditingId(null);
+        setForm(EMPTY_FORM);
+      }
+      showStatus("success", `"${product.name}" delete ho gaya.`);
     } catch {
-      setStatusMsg({ type: "err", text: "Delete request failed." });
+      showStatus("error", "Delete error.");
     }
   };
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter((p) => {
+      const matchCat =
+        filterCategory === "All" || p.category === filterCategory;
+      if (!matchCat) return false;
+      if (!q) return true;
+      const hay = [p.name, p.nameNe, p.subtitle, p.category, p.badge]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [products, searchQuery, filterCategory]);
+
+  const whatsappRateCount = useMemo(
+    () => products.filter((p) => p.price === null || p.price === undefined).length,
+    [products]
+  );
 
   if (!authChecked) {
     return (
@@ -251,18 +309,18 @@ export default function AdminPage() {
 
   if (!authenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0E161A] px-4 text-white">
-        <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/30 bg-[#111A1E] p-7 shadow-2xl sm:p-9">
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D4AF37]/15 text-[#F3D98B] ring-1 ring-[#D4AF37]/40">
-              <Lock className="h-7 w-7" />
+      <div className="flex min-h-screen items-center justify-center bg-[#0E161A] px-4 py-12">
+        <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/30 bg-[#131F25] p-8 text-white shadow-2xl">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D4AF37] text-xl font-extrabold text-[#0E161A]">
+              A
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              ARK Decor Admin
-            </h1>
-            <p className="mt-1 text-xs text-slate-400">
-              Protected Owner Panel • Narayangadh, Chitwan
-            </p>
+            <div>
+              <h1 className="text-xl font-bold">ARK Decor Admin</h1>
+              <p className="text-xs text-[#F3D98B]">
+                Secure Store Manager • Narayangadh
+              </p>
+            </div>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
@@ -271,31 +329,20 @@ export default function AdminPage() {
                 Admin Password
               </label>
               <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#D4AF37]" />
                 <input
-                  type={showPassword ? "text" : "password"}
+                  type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  required
                   placeholder="Enter admin password"
-                  className="w-full rounded-xl border border-white/15 bg-[#0B1215] px-4 py-3 pr-11 text-sm text-white placeholder:text-slate-500 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30"
+                  required
+                  className="w-full rounded-xl border border-white/15 bg-[#0E161A] py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label="Toggle password visibility"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
               </div>
             </div>
 
             {loginError ? (
-              <p className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-300">
+              <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
                 {loginError}
               </p>
             ) : null}
@@ -303,25 +350,16 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={loginLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#E8C96B] px-5 py-3 text-sm font-bold text-[#0E161A] shadow-md transition-opacity hover:opacity-95 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#E8C96B] py-3 text-sm font-bold text-[#0E161A] transition hover:opacity-95 disabled:opacity-60"
             >
               {loginLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <ShieldCheck className="h-4 w-4" />
               )}
-              <span>{loginLoading ? "Checking..." : "Unlock Admin Panel"}</span>
+              <span>Login to Admin Panel</span>
             </button>
           </form>
-
-          <div className="mt-6 text-center">
-            <Link
-              href="/"
-              className="text-xs text-slate-400 hover:text-[#F3D98B]"
-            >
-              ← Back to arkdecorcenter.shop
-            </Link>
-          </div>
         </div>
       </div>
     );
@@ -329,327 +367,548 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-[#F6F5F1] text-[#0E161A]">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#D4AF37]/30 bg-[#0E161A] text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D4AF37] font-bold text-[#0E161A]">
+      {/* Top Luxury Header */}
+      <header className="sticky top-0 z-30 border-b border-[#D4AF37]/30 bg-[#0E161A] text-white shadow-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37] text-lg font-extrabold text-[#0E161A]">
               A
             </div>
             <div>
-              <h1 className="text-sm font-bold sm:text-base">
+              <h1 className="text-base font-bold leading-tight sm:text-lg">
                 ARK Decor Admin Panel
               </h1>
-              <p className="text-[11px] text-[#F3D98B]">
-                MongoDB + Cloudinary Live
+              <p className="text-[11px] font-medium text-[#F3D98B]">
+                Easy Product Manager • MongoDB + Cloudinary Live
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
+            <a
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white hover:border-[#D4AF37]"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-3 py-2 text-xs font-semibold text-white transition hover:border-[#D4AF37] hover:bg-white/10"
             >
               <span>Live Site</span>
               <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+            </a>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-red-500/15 px-3 py-2 text-xs font-bold text-red-200 ring-1 ring-red-500/30 hover:bg-red-500 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Logout</span>
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {/* Stats Row */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        {/* Smart Summary Cards */}
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div className="rounded-2xl border border-[#E5E0D5] bg-white p-4 shadow-sm">
             <p className="text-xs font-semibold text-slate-500">DB Products</p>
-            <p className="mt-1 text-2xl font-bold text-[#0E161A]">
+            <p className="mt-1 text-2xl font-extrabold text-[#0E161A]">
               {products.length}
             </p>
+            <p className="text-[11px] text-slate-500">+ 30 static live items</p>
           </div>
+
           <div className="rounded-2xl border border-[#E5E0D5] bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold text-slate-500">Categories</p>
-            <p className="mt-1 text-2xl font-bold text-[#0E161A]">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-slate-500">Categories</p>
+              <Layers className="h-4 w-4 text-[#8A6D1F]" />
+            </div>
+            <p className="mt-1 text-2xl font-extrabold text-[#0E161A]">
               {CATEGORY_OPTIONS.length}
             </p>
+            <p className="text-[11px] text-slate-500">Active store groups</p>
           </div>
-          <div className="col-span-2 rounded-2xl border border-[#D4AF37]/40 bg-[#FDF8E7] p-4 shadow-sm sm:col-span-1">
-            <p className="text-xs font-semibold text-[#7A5E14]">Security</p>
+
+          <div className="rounded-2xl border border-[#E5E0D5] bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-slate-500">
+                WhatsApp Rate
+              </p>
+              <MessageCircle className="h-4 w-4 text-emerald-600" />
+            </div>
+            <p className="mt-1 text-2xl font-extrabold text-[#0E161A]">
+              {whatsappRateCount}
+            </p>
+            <p className="text-[11px] text-slate-500">Items without fixed NPR</p>
+          </div>
+
+          <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#FDF8E7] p-4 shadow-sm">
+            <p className="text-xs font-semibold text-[#8A6D1F]">Security</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-[#0E161A]">
-              <ShieldCheck className="h-4 w-4 text-[#15803D]" />
+              <ShieldCheck className="h-4 w-4 text-emerald-600" />
               Protected Session
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#8A6D1F]">
+              Safe auto-logout cookie
             </p>
           </div>
         </div>
 
-        {/* Status Banner */}
+        {/* Status Toast Banner */}
         {statusMsg ? (
           <div
-            className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold ${
-              statusMsg.type === "ok"
-                ? "border border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border border-red-300 bg-red-50 text-red-700"
+            className={`mb-5 flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold shadow-sm ${
+              statusMsg.type === "success"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                : "border-red-300 bg-red-50 text-red-700"
             }`}
           >
-            {statusMsg.type === "ok" ? (
+            <span className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-            ) : null}
-            <span>{statusMsg.text}</span>
+              {statusMsg.text}
+            </span>
+            <button
+              type="button"
+              onClick={() => setStatusMsg(null)}
+              className="rounded-lg p-1 hover:bg-black/5"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         ) : null}
 
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Add Product Form */}
-          <section className="rounded-3xl border border-[#E5E0D5] bg-white p-5 shadow-sm sm:p-6 lg:col-span-5">
-            <div className="mb-4 flex items-center gap-2">
-              <Plus className="h-5 w-5 text-[#8A6D1F]" />
-              <h2 className="text-lg font-bold">Add New Product</h2>
-            </div>
-
-            <form onSubmit={handleSaveProduct} className="space-y-4">
-              {/* Photo Upload */}
-              <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                  Product Photo *
-                </label>
-                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D4AF37]/60 bg-[#FAF8F3] p-4 text-center transition-colors hover:bg-[#FDF8E7]">
-                  {imageUrl ? (
-                    <img
-                      src={imageUrl}
-                      alt="Preview"
-                      className="h-36 w-full rounded-xl object-cover"
-                    />
+          {/* LEFT: Add / Edit Product Form + Live Preview */}
+          <div ref={formTopRef} className="space-y-6 lg:col-span-5">
+            <div className="rounded-3xl border border-[#E5E0D5] bg-white p-5 shadow-sm sm:p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-[#0E161A]">
+                  {editingId ? (
+                    <>
+                      <Pencil className="h-5 w-5 text-[#8A6D1F]" />
+                      Edit Product
+                    </>
                   ) : (
                     <>
-                      {uploading ? (
-                        <Loader2 className="h-7 w-7 animate-spin text-[#8A6D1F]" />
-                      ) : (
-                        <ImagePlus className="h-7 w-7 text-[#8A6D1F]" />
-                      )}
-                      <span className="mt-2 text-xs font-bold text-[#0E161A]">
-                        {uploading
-                          ? "Uploading to Cloudinary..."
-                          : "Tap to Upload JPG / PNG / WebP"}
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        Max 5 MB
-                      </span>
+                      <Plus className="h-5 w-5 text-[#8A6D1F]" />
+                      Add New Product
                     </>
                   )}
+                </h2>
+                {editingId ? (
+                  <button
+                    type="button"
+                    onClick={handleCancelEdit}
+                    className="rounded-xl border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200"
+                  >
+                    Cancel Edit
+                  </button>
+                ) : null}
+              </div>
+
+              <form onSubmit={handleSave} className="space-y-4">
+                {/* 1. Photo Upload */}
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold text-[#0E161A]">
+                    1. Product Photo *{" "}
+                    <span className="font-normal text-slate-500">
+                      (JPG/PNG/WebP, max 5 MB)
+                    </span>
+                  </label>
                   <input
+                    ref={fileInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={handleImageUpload}
-                    disabled={uploading}
                     className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleImageUpload(f);
+                    }}
                   />
-                </label>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    className="group relative flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[#D4AF37]/60 bg-[#FAF8F2] p-3 text-center transition hover:border-[#D4AF37] hover:bg-[#FDF8E7]"
+                  >
+                    {form.image ? (
+                      <div className="relative w-full">
+                        <img
+                          src={form.image}
+                          alt="Preview"
+                          className="h-44 w-full rounded-xl object-cover"
+                        />
+                        <span className="mt-2 inline-block rounded-lg bg-[#0E161A] px-3 py-1 text-[11px] font-bold text-[#F3D98B]">
+                          {uploading ? "Uploading..." : "Tap to Change Photo"}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="py-8">
+                        {uploading ? (
+                          <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#8A6D1F]" />
+                        ) : (
+                          <ImagePlus className="mx-auto h-8 w-8 text-[#8A6D1F]" />
+                        )}
+                        <p className="mt-2 text-xs font-bold text-[#0E161A]">
+                          {uploading
+                            ? "Uploading to Cloudinary..."
+                            : "Tap to Upload Product Photo"}
+                        </p>
+                      </div>
+                    )}
+                  </button>
+                </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+                {/* 2. Name EN / NE */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-[#0E161A]">
+                      2. Name (English) *
+                    </label>
+                    <input
+                      type="text"
+                      value={form.name}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, name: e.target.value }))
+                      }
+                      placeholder="e.g. GI Ceiling Channel"
+                      required
+                      className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-3 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-[#0E161A]">
+                      Name (Nepali)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.nameNe}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, nameNe: e.target.value }))
+                      }
+                      placeholder="उदा. जी.आई. च्यानल"
+                      className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-3 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* 3. Category */}
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Name (English) *
+                  <label className="mb-1 block text-xs font-bold text-[#0E161A]">
+                    3. Category *
+                  </label>
+                  <select
+                    value={form.category}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, category: e.target.value }))
+                    }
+                    className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-3 py-2.5 text-sm font-medium focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                  >
+                    {CATEGORY_OPTIONS.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.id} ({c.ne})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 4. Subtitle */}
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-[#0E161A]">
+                    4. Short Subtitle
                   </label>
                   <input
                     type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Gypsum Board"
-                    className="w-full rounded-xl border border-[#DDD7C9] bg-[#FBF9F5] px-3.5 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                    value={form.subtitle}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, subtitle: e.target.value }))
+                    }
+                    placeholder="e.g. Rust-Resistant Metal Framing"
+                    className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-3 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
                   />
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Name (Nepali)
-                  </label>
-                  <input
-                    type="text"
-                    value={nameNe}
-                    onChange={(e) => setNameNe(e.target.value)}
-                    placeholder="जिप्सम बोर्ड"
-                    className="w-full rounded-xl border border-[#DDD7C9] bg-[#FBF9F5] px-3.5 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
-                  />
-                </div>
-              </div>
 
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Category *
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-xl border border-[#DDD7C9] bg-[#FBF9F5] px-3.5 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                {/* 5. Rate / Unit / Badge */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-[#0E161A]">
+                      5. Rate (NPR)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={form.price}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, price: e.target.value }))
+                      }
+                      placeholder="Optional"
+                      className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-2.5 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-[#0E161A]">
+                      Unit
+                    </label>
+                    <input
+                      type="text"
+                      value={form.unit}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, unit: e.target.value }))
+                      }
+                      placeholder="Sheet"
+                      className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-2.5 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-[#0E161A]">
+                      Badge
+                    </label>
+                    <input
+                      type="text"
+                      value={form.badge}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, badge: e.target.value }))
+                      }
+                      placeholder="Popular"
+                      className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-2.5 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <p className="-mt-2 text-[11px] text-slate-500">
+                  Tip: Rate खाली छोड़ने पर वेबसाइट पर अपने-आप{" "}
+                  <strong>Rate on WhatsApp</strong> दिखेगा।
+                </p>
+
+                {/* 6. Description */}
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-[#0E161A]">
+                    6. Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={form.description}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                    }
+                    placeholder="Write product details..."
+                    className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-3 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={saving || uploading}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E161A] py-3 text-sm font-bold text-[#F3D98B] shadow-md transition hover:bg-[#1B2A32] disabled:opacity-60"
                 >
-                  {CATEGORY_OPTIONS.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Short Subtitle
-                </label>
-                <input
-                  type="text"
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                  placeholder="e.g. 4x8 ft Ceiling Sheet"
-                  className="w-full rounded-xl border border-[#DDD7C9] bg-[#FBF9F5] px-3.5 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Rate (NPR)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    placeholder="Optional"
-                    className="w-full rounded-xl border border-[#DDD7C9] bg-[#FBF9F5] px-3 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Unit
-                  </label>
-                  <input
-                    type="text"
-                    value={unit}
-                    onChange={(e) => setUnit(e.target.value)}
-                    placeholder="Sheet"
-                    className="w-full rounded-xl border border-[#DDD7C9] bg-[#FBF9F5] px-3 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Badge
-                  </label>
-                  <input
-                    type="text"
-                    value={badge}
-                    onChange={(e) => setBadge(e.target.value)}
-                    placeholder="Popular"
-                    className="w-full rounded-xl border border-[#DDD7C9] bg-[#FBF9F5] px-3 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Write product details..."
-                  className="w-full rounded-xl border border-[#DDD7C9] bg-[#FBF9F5] px-3.5 py-2.5 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={saving || uploading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E161A] px-5 py-3 text-sm font-bold text-[#F3D98B] shadow-md transition-colors hover:bg-[#1B2A32] disabled:opacity-60"
-              >
-                {saving ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Plus className="h-4 w-4" />
-                )}
-                <span>{saving ? "Saving..." : "Save Product"}</span>
-              </button>
-            </form>
-          </section>
-
-          {/* Saved Products List */}
-          <section className="rounded-3xl border border-[#E5E0D5] bg-white p-5 shadow-sm sm:p-6 lg:col-span-7">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Package className="h-5 w-5 text-[#8A6D1F]" />
-                <h2 className="text-lg font-bold">Saved Products (MongoDB)</h2>
-              </div>
-              <button
-                type="button"
-                onClick={loadProducts}
-                className="rounded-lg border border-[#E5E0D5] bg-[#F8F6F1] px-3 py-1.5 text-xs font-bold hover:border-[#D4AF37]"
-              >
-                Refresh
-              </button>
+                  {saving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : editingId ? (
+                    <Pencil className="h-4 w-4" />
+                  ) : (
+                    <Plus className="h-4 w-4" />
+                  )}
+                  <span>
+                    {editingId ? "Save Changes" : "Save New Product"}
+                  </span>
+                </button>
+              </form>
             </div>
 
-            {loadingProducts ? (
-              <div className="flex justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-[#8A6D1F]" />
-              </div>
-            ) : products.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#D4AF37]/50 bg-[#FAF8F3] px-4 py-12 text-center">
-                <p className="text-sm font-bold text-[#0E161A]">
-                  No database products yet
-                </p>
-                <p className="mt-1 text-xs text-slate-600">
-                  Add your first product on the left — your 30 static store
-                  products remain safe and live.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {products.map((item) => (
-                  <div
-                    key={item._id}
-                    className="flex items-center gap-3 rounded-2xl border border-[#EFECE4] bg-[#FAF8F3] p-3"
-                  >
+            {/* Live Website Card Preview */}
+            <div className="rounded-3xl border border-[#E5E0D5] bg-white p-5 shadow-sm">
+              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#8A6D1F]">
+                Live Preview (Website par aisa dikhega)
+              </p>
+              <div className="overflow-hidden rounded-2xl border border-[#E5E0D5] bg-[#FCFBF8]">
+                <div className="relative h-40 w-full bg-slate-100">
+                  {form.image ? (
                     <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                      src={form.image}
+                      alt="Preview"
+                      className="h-full w-full object-cover"
                     />
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-sm font-bold text-[#0E161A]">
-                        {item.name}
-                      </h3>
-                      <p className="truncate text-xs text-slate-500">
-                        {item.category}
-                        {item.unit ? ` • ${item.unit}` : ""}
-                      </p>
-                      <p className="mt-0.5 text-xs font-bold text-[#7A5E14]">
-                        {item.price !== null
-                          ? `NPR ${item.price}`
-                          : "Rate on WhatsApp"}
-                      </p>
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                      Photo preview
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item._id, item.name)}
-                      aria-label={`Delete ${item.name}`}
-                      className="shrink-0 rounded-xl border border-red-200 bg-red-50 p-2.5 text-red-600 hover:bg-red-600 hover:text-white"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                  )}
+                  <span className="absolute left-2.5 top-2.5 rounded-full bg-[#0E161A]/90 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    {form.category}
+                  </span>
+                  {form.badge ? (
+                    <span className="absolute right-2.5 top-2.5 rounded-full bg-[#D4AF37] px-2.5 py-0.5 text-[10px] font-bold text-[#0E161A]">
+                      {form.badge}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="p-3.5">
+                  <p className="truncate text-sm font-bold text-[#0E161A]">
+                    {form.name || "Product Name"}
+                  </p>
+                  <p className="truncate text-xs text-[#8A6D1F]">
+                    {form.subtitle || "Short subtitle here"}
+                  </p>
+                  <div className="mt-2.5 flex items-center justify-between text-xs">
+                    <span className="rounded-lg bg-[#FDF8E7] px-2 py-1 font-bold text-[#8A6D1F]">
+                      {form.price ? `NPR ${form.price}` : "Rate on WhatsApp"}
+                    </span>
+                    <span className="font-semibold text-slate-500">
+                      {form.unit || "Unit"}
+                    </span>
                   </div>
-                ))}
+                </div>
               </div>
-            )}
-          </section>
+            </div>
+          </div>
+
+          {/* RIGHT: Saved Products with Search + Category Filter */}
+          <div className="lg:col-span-7">
+            <div className="rounded-3xl border border-[#E5E0D5] bg-white p-5 shadow-sm sm:p-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-[#0E161A]">
+                  Saved Products (MongoDB)
+                </h2>
+                <button
+                  type="button"
+                  onClick={fetchProducts}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] px-3 py-1.5 text-xs font-bold text-[#0E161A] hover:bg-[#EFECE4]"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${listLoading ? "animate-spin" : ""}`}
+                  />
+                  Refresh
+                </button>
+              </div>
+
+              {/* Search Box */}
+              <div className="relative mb-3">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search saved products (English / Nepali)..."
+                  className="w-full rounded-xl border border-[#E5E0D5] bg-[#F8F6F1] py-2.5 pl-10 pr-9 text-sm focus:border-[#D4AF37] focus:bg-white focus:outline-none"
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
+              </div>
+
+              {/* Category Filter Pills */}
+              <div className="mb-5 flex flex-wrap gap-1.5">
+                {["All", ...CATEGORY_OPTIONS.map((c) => c.id)].map((cat) => {
+                  const active = filterCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setFilterCategory(cat)}
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                        active
+                          ? "bg-[#0E161A] text-[#F3D98B]"
+                          : "border border-[#E5E0D5] bg-[#F8F6F1] text-slate-600 hover:border-[#D4AF37]"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Product List */}
+              {filteredProducts.length > 0 ? (
+                <div className="space-y-3">
+                  {filteredProducts.map((product) => (
+                    <div
+                      key={product._id}
+                      className={`flex flex-col gap-3 rounded-2xl border p-3 transition sm:flex-row sm:items-center sm:justify-between ${
+                        editingId === product._id
+                          ? "border-[#D4AF37] bg-[#FDF8E7]/60"
+                          : "border-[#E5E0D5] bg-[#FCFBF8] hover:border-[#D4AF37]/60"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="h-16 w-16 shrink-0 rounded-xl border border-[#E5E0D5] object-cover"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="truncate text-sm font-bold text-[#0E161A]">
+                              {product.name}
+                            </p>
+                            {product.badge ? (
+                              <span className="rounded-full bg-[#D4AF37]/20 px-2 py-0.5 text-[10px] font-bold text-[#8A6D1F]">
+                                {product.badge}
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {product.category} • {product.unit || "Unit"}
+                          </p>
+                          <p className="mt-0.5 text-xs font-bold text-[#8A6D1F]">
+                            {typeof product.price === "number"
+                              ? `NPR ${product.price}`
+                              : "Rate on WhatsApp"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 self-end sm:self-center">
+                        <a
+                          href={`/products/${product.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="View Live Page"
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#E5E0D5] bg-white px-2.5 py-2 text-xs font-bold text-[#0E161A] hover:border-[#D4AF37]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">Live</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(product)}
+                          title="Edit Product"
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#D4AF37]/50 bg-[#FDF8E7] px-2.5 py-2 text-xs font-bold text-[#8A6D1F] hover:bg-[#D4AF37] hover:text-[#0E161A]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(product)}
+                          title="Delete Product"
+                          className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-2 text-red-600 hover:bg-red-600 hover:text-white"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-[#D4AF37]/50 bg-[#FAF8F2] px-4 py-14 text-center">
+                  <p className="text-sm font-bold text-[#0E161A]">
+                    No matching products found
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Try clearing the search/filter or add a new product on the
+                    left.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </main>
     </div>
