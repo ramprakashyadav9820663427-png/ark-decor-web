@@ -88,7 +88,7 @@ async function findProductById(id: string): Promise<CatalogProduct | null> {
     await connectDB();
     const doc = await Product.findOne({ slug: id }).lean();
     if (!doc) return null;
-    return mapDbDocToProduct(doc as Record<string, unknown>, id);
+    return mapDbDocToProduct(doc as unknown as Record<string, unknown>, id);
   } catch (error) {
     console.error("Error loading product detail from MongoDB:", error);
     return null;
@@ -132,3 +132,4 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return <ProductDetailClient product={product} related={related} />;
 }
+
