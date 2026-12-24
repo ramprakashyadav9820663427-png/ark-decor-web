@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -55,12 +55,74 @@ function getCategoryIcon(id: CategoryId) {
   }
 }
 
+function mapDbProductToCatalog(doc: Record<string, unknown>): CatalogProduct | null {
+  const name = typeof doc.name === "string" ? doc.name.trim() : "";
+  const id =
+    (typeof doc.slug === "string" && doc.slug.trim()) ||
+    (typeof doc.id === "string" && doc.id.trim()) ||
+    (typeof doc._id === "string" && doc._id.trim()) ||
+    "";
+
+  if (!name || !id) return null;
+
+  const rawCategory =
+    typeof doc.category === "string" ? doc.category.trim() : "Boards & Ceilings";
+  const matchedCat = CATEGORIES.find((c) => c.id === rawCategory);
+  const category: Exclude<CategoryId, "All"> =
+    matchedCat && matchedCat.id !== "All" ? matchedCat.id : "Boards & Ceilings";
+
+  const image =
+    (typeof doc.image === "string" && doc.image.trim()) ||
+    (typeof doc.imageUrl === "string" && doc.imageUrl.trim()) ||
+    "/images/ark-banner.jpg";
+
+  const nameNe =
+    typeof doc.nameNe === "string" && doc.nameNe.trim()
+      ? doc.nameNe.trim()
+      : name;
+  const subtitle =
+    typeof doc.subtitle === "string" ? doc.subtitle.trim() : "";
+  const subtitleNe =
+    typeof doc.subtitleNe === "string" && doc.subtitleNe.trim()
+      ? doc.subtitleNe.trim()
+      : subtitle;
+  const description =
+    typeof doc.description === "string" ? doc.description.trim() : "";
+  const descriptionNe =
+    typeof doc.descriptionNe === "string" && doc.descriptionNe.trim()
+      ? doc.descriptionNe.trim()
+      : description;
+  const unit =
+    typeof doc.unit === "string" && doc.unit.trim() ? doc.unit.trim() : "Unit";
+  const badge =
+    typeof doc.badge === "string" && doc.badge.trim()
+      ? doc.badge.trim()
+      : undefined;
+
+  return {
+    id,
+    name,
+    nameNe,
+    subtitle,
+    subtitleNe,
+    category,
+    categoryNe: matchedCat ? matchedCat.labelNe : category,
+    description,
+    descriptionNe,
+    unit,
+    image,
+    badge,
+    price: typeof doc.price === "number" ? doc.price : undefined,
+  } as CatalogProduct;
+}
+
 export default function HomePage() {
   const [lang, setLang] = useState<Lang>("en");
   const [activeCategory, setActiveCategory] = useState<CategoryId>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [dbProducts, setDbProducts] = useState<CatalogProduct[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -81,6 +143,29 @@ export default function HomePage() {
     } finally {
       setHydrated(true);
     }
+  }, []);
+
+  // Load live MongoDB products from public API
+  useEffect(() => {
+    let active = true;
+    async function loadDbProducts() {
+      try {
+        const res = await fetch("/api/products", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active || !Array.isArray(data?.products)) return;
+        const mapped = data.products
+          .map((item: Record<string, unknown>) => mapDbProductToCatalog(item))
+          .filter((item: CatalogProduct | null): item is CatalogProduct => item !== null);
+        setDbProducts(mapped);
+      } catch {
+        // Keep static catalog visible if API fails
+      }
+    }
+    loadDbProducts();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Persist order list changes
@@ -104,17 +189,23 @@ export default function HomePage() {
     setToastMessage(msg);
   };
 
+  // Merge MongoDB products (newest first) with static catalog, avoiding duplicate IDs
+  const allProducts = useMemo(() => {
+    const dbIds = new Set(dbProducts.map((p) => p.id));
+    return [...dbProducts, ...CATALOG.filter((p) => !dbIds.has(p.id))];
+  }, [dbProducts]);
+
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: CATALOG.length };
-    for (const item of CATALOG) {
+    const counts: Record<string, number> = { All: allProducts.length };
+    for (const item of allProducts) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [allProducts]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return CATALOG.filter((item) => {
+    return allProducts.filter((item) => {
       const matchesCategory =
         activeCategory === "All" || item.category === activeCategory;
       if (!matchesCategory) return false;
@@ -136,7 +227,7 @@ export default function HomePage() {
 
       return haystack.includes(q);
     });
-  }, [activeCategory, searchQuery]);
+  }, [allProducts, activeCategory, searchQuery]);
 
   const cartIds = useMemo(
     () => new Set(cartItems.map((c) => c.id)),
@@ -203,8 +294,8 @@ export default function HomePage() {
   };
 
   const handleAddEstimate = (gypsumSheets: number, puttyBags: number) => {
-    const gypsum = CATALOG.find((p) => p.id === "gypsum-board");
-    const putty = CATALOG.find((p) => p.id === "wall-putty");
+    const gypsum = allProducts.find((p) => p.id === "gypsum-board");
+    const putty = allProducts.find((p) => p.id === "wall-putty");
 
     setCartItems((prev) => {
       const next = [...prev];
@@ -289,8 +380,8 @@ export default function HomePage() {
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#0E161A] sm:text-3xl">
                 {isNe
-                  ? "३०+ जिप्सम, बोर्ड र इन्टेरियर सामग्री"
-                  : "30 Real Interior & Ceiling Products"}
+                  ? `${allProducts.length}+ जिप्सम, बोर्ड र इन्टेरियर सामग्री`
+                  : `${allProducts.length} Real Interior & Ceiling Products`}
               </h2>
             </div>
             <p className="text-xs font-medium text-slate-600 sm:text-sm">
@@ -361,7 +452,7 @@ export default function HomePage() {
               <p className="text-xs text-slate-600 sm:text-sm">
                 {isNe
                   ? `${filteredProducts.length} वटा सामग्री देखाइएको छ`
-                  : `Showing ${filteredProducts.length} of ${CATALOG.length} products`}
+                  : `Showing ${filteredProducts.length} of ${allProducts.length} products`}
                 {searchQuery.trim()
                   ? isNe
                     ? ` ("${searchQuery.trim()}" को लागि)`
@@ -434,7 +525,7 @@ export default function HomePage() {
               <p className="mt-1 text-sm text-slate-600">
                 {isNe
                   ? "अर्को शब्द खोज्नुहोस् वा सबै सामग्री हेर्नुहोस्।"
-                  : "Try another keyword or reset your filters to view all 30 products."}
+                  : `Try another keyword or reset your filters to view all ${allProducts.length} products.`}
               </p>
               <button
                 type="button"
@@ -444,7 +535,9 @@ export default function HomePage() {
                 }}
                 className="mt-4 inline-flex items-center rounded-xl bg-[#0E161A] px-5 py-2.5 text-xs font-bold text-[#F3D98B] hover:bg-[#1B2A32]"
               >
-                {isNe ? "सबै ३० सामग्री हेर्नुहोस्" : "View All 30 Products"}
+                {isNe
+                  ? `सबै ${allProducts.length} सामग्री हेर्नुहोस्`
+                  : `View All ${allProducts.length} Products`}
               </button>
             </div>
           )}
